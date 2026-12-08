@@ -163,12 +163,30 @@ init {
 #define ext_req_floor_1 (ext_request[0] == 1)
 #define any_door_open_floor_1 (doorisopen[0] == 1 || doorisopen[1] == 1)
 #define elev_1_at_floor_2 (elevator_floor[0] == 2)
+#define e2_at_5 (elevator_floor[1] == 5)
+#define e2_open_5 (doorisopen[9] == 1)
+#define both_open_f2 (doorisopen[2] == 1 && doorisopen[3] == 1)
 
 // LTL Properties
+
+// Liveness:
+// Toda requisição externa no andar 1 resulta eventualmente na abertura de uma porta nesse andar
 ltl guaranteed_service {
     [] (ext_req_floor_1 -> <> any_door_open_floor_1)
 }
 
+// Se o elevador 2 chega ao andar 5, deve eventualmente abrir a porta lá
+ltl no_wasted_trip_e2 {
+    [] (e2_at_5 -> <> e2_open_5)
+}
+
+// Safety:
+// A porta do andar 2 (elevador 1) só pode estar aberta se o elevador 1 estiver no andar 2
 ltl physical_consistency {
     [] (open2 -> elev_1_at_floor_2)
+}
+
+// As duas portas nunca abrem juntas no andar 2
+ltl no_simultaneous_open_f2 {
+    [] (!both_open_f2)
 }
